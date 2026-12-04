@@ -8,6 +8,7 @@
 - control.db               恢复状态机
 - snapshots/               预置冷备快照（含一个坏快照用于演示）
 - staging/                 prepare 阶段的暂存目录
+- batches/<batch-id>/      取包批次：meta.json + 该批保留的 blobs/
 - .initialized             首启哨兵文件
 """
 
@@ -22,6 +23,8 @@ TAKEDOWN_DB = DATA_DIR / "takedowns.db"
 CONTROL_DB = DATA_DIR / "control.db"
 SNAPSHOTS_DIR = DATA_DIR / "snapshots"
 STAGING_DIR = DATA_DIR / "staging"
+# 取包批次的保留区：每个批次一个目录，内含 meta.json 与被保留的 blobs。
+BATCHES_DIR = DATA_DIR / "batches"
 INIT_SENTINEL = DATA_DIR / ".initialized"
 
 REGISTRY_DB_NAME = "registry.db"

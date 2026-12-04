@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 
 from .config import (
+    BATCHES_DIR,
     BLOBS_DIR_NAME,
     CURRENT_LINK,
     DATA_DIR,
@@ -18,6 +19,7 @@ from .config import (
     STAGING_DIR,
     TAKEDOWN_DB,
 )
+from .batches import BatchStore
 from .recovery import SnapshotError, validate_snapshot
 from .storage import init_registry_db, registry_db_of, sha256_bytes, write_blob
 from .takedowns import TakedownStore
@@ -62,8 +64,14 @@ def _populate_release(release_dir: Path, artifacts: list[tuple]) -> None:
 
 def bootstrap(force: bool = False) -> dict:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    # 批次目录每次启动都要对齐（已关闭批次的文件释放），与是否首次初始化无关
+    batches_info = BatchStore(BATCHES_DIR).recover()
     if INIT_SENTINEL.exists() and not force:
-        return {"initialized": False, "reason": "already initialized"}
+        return {
+            "initialized": False,
+            "reason": "already initialized",
+            "batches": batches_info,
+        }
 
     RELEASES_DIR.mkdir(parents=True, exist_ok=True)
     STAGING_DIR.mkdir(parents=True, exist_ok=True)
@@ -109,4 +117,5 @@ def bootstrap(force: bool = False) -> dict:
         "initialized": True,
         "live_release": str(live),
         "snapshots": [p.name for p in sorted(SNAPSHOTS_DIR.iterdir()) if p.is_dir()],
+        "batches": batches_info,
     }
